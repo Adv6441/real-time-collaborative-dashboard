@@ -1,0 +1,24 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: localdemo
+      POSTGRES_DB: teamboard
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d teamboard"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+    volumes:
+      - data:/var/lib/postgresql/data
+  app:
+    build: .
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      DATABASE_URL: postgres://postgres:localdemo@db:5432/teamboard
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  data:
